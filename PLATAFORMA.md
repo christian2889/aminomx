@@ -270,6 +270,19 @@ Un cupón "de banner" tipo Amino Club: hoy **RETA15 (−15% en todo)**.
   pedidos no cambian. Para que dos filas se agrupen basta que compartan
   `name` y categoría exactos; para separarlas, usa nombres distintos.
 
+## Analítica (Vercel Web Analytics)
+
+El sitio es estático, así que no usa el paquete `@vercel/analytics` ni el
+componente de React: cada página pública carga
+`<script defer src="/_vercel/insights/script.js"></script>` antes de
+`</body>`. Vercel sirve ese endpoint solo cuando **Web Analytics está
+habilitado** en el proyecto (Vercel → aminomx → Analytics → Enable); sin eso
+el script responde 404 y no se cuenta nada.
+
+`admin.html` queda fuera a propósito: es el panel interno y sus visitas
+inflarían las métricas de la tienda. Al crear una página nueva, copia el
+script antes de `</body>`.
+
 ## Base de datos (resumen)
 
 - `products` + `product_images` (Storage `product-images`, subida desde el panel)
