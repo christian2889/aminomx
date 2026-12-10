@@ -23,13 +23,14 @@ MARCA = "BIO AMINOS"
 SITIO = "aminosmx.com"
 WHATS = "+52 646 116 4390"
 MAIL = "ventas@aminosmx.com"
-VIGENCIA = "Octubre 2026"
+VIGENCIA = "Diciembre 2026"
 
 # (categoría, [(producto, presentación, precio_centavos)])
 # Precios espejo de la tabla products en Supabase; ver README para refrescar.
 CATALOGO = [
     ("Pérdida de peso", [
-        ("Retatrutide", "Vial liofilizado 5 mg", 85000),
+        ("Retatrutide", "Vial liofilizado 5 mg", 89000),
+        ("Retatrutide", "Vial liofilizado 10 mg", 135000),
         ("Retatrutide", "Vial liofilizado 15 mg", 169000),
         ("Retatrutide", "Vial liofilizado 20 mg", 199000),
         ("Tirzepatide", "Vial liofilizado 5 mg", 59000),
@@ -41,6 +42,7 @@ CATALOGO = [
         ("Ipamorelin", "Vial liofilizado 5 mg", 69000),
         ("Blend CJC-1295 sin DAC + Ipamorelin", "Vial liofilizado 5 mg + 5 mg", 169000),
         ("PEG-MGF", "Vial liofilizado 2 mg", 115000),
+        ("IGF-1 LR3", "Vial liofilizado 1 mg", 185000),
         ("HGH Somatropina 191aa", "Vial liofilizado 24 UI", 119000),
     ]),
     ("Metabólicos", [
