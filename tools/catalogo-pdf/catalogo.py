@@ -123,7 +123,7 @@ def banda_descuentos():
         mas = "+" if i == len(TIERS) - 1 or TIERS[i + 1][0] > q + 1 else ""
         pie = f"desde {q}{mas} unidades"
         if q == MAYOREO_DESDE:
-            pie += " · mayoreo"
+            pie += " · mayoreo combinable"
         celdas.append([
             Paragraph(f'<font size="15" color="#0b7c72"><b>-{pct:g}%</b></font>',
                       P("t", alignment=TA_CENTER)),
@@ -131,7 +131,7 @@ def banda_descuentos():
                       P("t2", alignment=TA_CENTER)),
         ])
     fila = [[c[0] for c in celdas], [c[1] for c in celdas]]
-    ancho = min(16.2 / len(TIERS), 5.4) * cm
+    ancho = min(16.2 / len(TIERS), 6.5) * cm
     t = Table(fila, colWidths=[ancho] * len(TIERS),
               rowHeights=[0.72 * cm, 0.42 * cm])
     t.setStyle(TableStyle([
@@ -181,10 +181,13 @@ def tabla_categoria(filas):
 def condiciones():
     izq = [
         Paragraph("Descuentos por volumen", st_cond_t),
-        Paragraph("Aplican por producto, sumando todas sus concentraciones "
-                  "(p. ej. 2 viales de 5 mg + 1 de 15 mg del mismo péptido = 3 unidades). "
-                  "Se reflejan solos en el carrito. <b>No se acumulan con cupones: "
-                  "se aplica el descuento mayor.</b>", st_cond),
+        Paragraph("El 25% aplica por producto, sumando todas sus concentraciones "
+                  "(p. ej. 2 viales de 5 mg + 1 de 15 mg del mismo péptido = 3 "
+                  "unidades).<br/><b>Mayoreo (9+ unidades, 50%): se combina "
+                  "libremente</b> — las 9 unidades pueden ser de cualquier péptido "
+                  "del catálogo, mezclando productos y concentraciones.<br/>"
+                  "<b>No se acumulan con cupones: se aplica el descuento mayor.</b>",
+                  st_cond),
         Spacer(1, 9),
         Paragraph("Envíos", st_cond_t),
         Paragraph("Envío gratis en pedidos desde $1,900 MXN a todo México "
@@ -262,9 +265,11 @@ def build(path):
     s.append(banda_descuentos())
     s.append(Spacer(1, 5))
     s.append(Paragraph(
-        f"Descuento aplicado por producto sumando todas sus concentraciones. "
-        f"El escalón de {MAYOREO_DESDE}+ unidades es precio de mayoreo para "
-        f"distribuidores. No acumulable con cupones: se aplica el mayor.", st_nota))
+        f"Descuento por producto, sumando todas sus concentraciones. El escalón "
+        f"de {MAYOREO_DESDE}+ unidades es precio de mayoreo para distribuidores y "
+        f"se puede combinar: las {MAYOREO_DESDE} unidades pueden ser de cualquier "
+        f"péptido del catálogo. No acumulable con cupones: se aplica el mayor.",
+        st_nota))
 
     # Cada bloque viaja completo: ninguna categoría supera media página, así
     # que nunca queda un título solo al pie ni una tabla sin encabezado.
