@@ -67,11 +67,15 @@ CATALOGO = [
     ]),
 ]
 
-TIERS = [(2, 7.5), (3, 12.5), (10, 35)]
+TIERS = [(3, 25), (9, 50)]
 
-# Porcentajes de las dos columnas de la tabla, tomados de TIERS: así un
-# cambio de escalón no deja las columnas anunciando otro descuento.
-PCT_COL = {q: p for q, p in TIERS}
+# El escalón más alto es precio de distribuidor; se marca en la banda.
+MAYOREO_DESDE = TIERS[-1][0]
+
+# Las columnas de precio con descuento SON los escalones (las dos mayores si
+# algún día hay más), así que cambiar TIERS nunca deja una columna
+# anunciando un porcentaje que la banda ya no ofrece.
+PCT_COL = TIERS[-2:]
 
 ss = getSampleStyleSheet()
 
@@ -117,14 +121,17 @@ def banda_descuentos():
     celdas = []
     for i, (q, pct) in enumerate(TIERS):
         mas = "+" if i == len(TIERS) - 1 or TIERS[i + 1][0] > q + 1 else ""
+        pie = f"desde {q}{mas} unidades"
+        if q == MAYOREO_DESDE:
+            pie += " · mayoreo"
         celdas.append([
             Paragraph(f'<font size="15" color="#0b7c72"><b>-{pct:g}%</b></font>',
                       P("t", alignment=TA_CENTER)),
-            Paragraph(f'<font size="8" color="#6b7a85">desde {q}{mas} unidades</font>',
+            Paragraph(f'<font size="8" color="#6b7a85">{pie}</font>',
                       P("t2", alignment=TA_CENTER)),
         ])
     fila = [[c[0] for c in celdas], [c[1] for c in celdas]]
-    ancho = 16.2 * cm / len(TIERS)
+    ancho = min(16.2 / len(TIERS), 5.4) * cm
     t = Table(fila, colWidths=[ancho] * len(TIERS),
               rowHeights=[0.72 * cm, 0.42 * cm])
     t.setStyle(TableStyle([
@@ -144,17 +151,13 @@ def tabla_categoria(filas):
         Paragraph("PRODUCTO", st_head),
         Paragraph("PRESENTACIÓN", st_head),
         Paragraph("PRECIO", st_head_r),
-        Paragraph("3+ UDS", st_head_r),
-        Paragraph("10+ UDS", st_head_r),
-    ]]
+    ] + [Paragraph(f"{q}+ UDS", st_head_r) for q, _ in PCT_COL]]
     for nombre, pres, cents in filas:
         data.append([
             Paragraph(nombre, st_cell),
             Paragraph(pres, st_sub),
             Paragraph(mxn(cents), st_num),
-            Paragraph(mxn(con_desc(cents, PCT_COL[3])), st_num_d),
-            Paragraph(mxn(con_desc(cents, PCT_COL[10])), st_num_d),
-        ])
+        ] + [Paragraph(mxn(con_desc(cents, pct)), st_num_d) for _, pct in PCT_COL])
     t = Table(data, colWidths=[6.5 * cm, 4.5 * cm, 2.2 * cm, 1.9 * cm, 2.1 * cm],
               repeatRows=1)
     estilo = [
@@ -179,7 +182,7 @@ def condiciones():
     izq = [
         Paragraph("Descuentos por volumen", st_cond_t),
         Paragraph("Aplican por producto, sumando todas sus concentraciones "
-                  "(p. ej. 1 vial de 5 mg + 1 de 15 mg del mismo péptido = 2 unidades). "
+                  "(p. ej. 2 viales de 5 mg + 1 de 15 mg del mismo péptido = 3 unidades). "
                   "Se reflejan solos en el carrito. <b>No se acumulan con cupones: "
                   "se aplica el descuento mayor.</b>", st_cond),
         Spacer(1, 9),
@@ -259,8 +262,9 @@ def build(path):
     s.append(banda_descuentos())
     s.append(Spacer(1, 5))
     s.append(Paragraph(
-        "Descuento aplicado por producto sumando todas sus concentraciones. "
-        "No acumulable con cupones: se aplica el mayor.", st_nota))
+        f"Descuento aplicado por producto sumando todas sus concentraciones. "
+        f"El escalón de {MAYOREO_DESDE}+ unidades es precio de mayoreo para "
+        f"distribuidores. No acumulable con cupones: se aplica el mayor.", st_nota))
 
     # Cada bloque viaja completo: ninguna categoría supera media página, así
     # que nunca queda un título solo al pie ni una tabla sin encabezado.
